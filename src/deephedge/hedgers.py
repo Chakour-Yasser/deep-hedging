@@ -57,8 +57,8 @@ def hedge_pnl_torch(net, S, feats_fn, payoff, premium, r, dt, cost):
     import torch
     m, n1 = S.shape
     n = n1 - 1
-    cash = torch.full((m,), float(premium))
-    pos = torch.zeros(m)
+    cash = torch.full((m,), float(premium), dtype=S.dtype, device=S.device)
+    pos = torch.zeros(m, dtype=S.dtype, device=S.device)
     for k in range(n):
         d = net(feats_fn(S, k, pos)).squeeze(-1)
         tr = d - pos
@@ -78,7 +78,8 @@ def train_hedger(sample_batch, feats_fn, payoff_fn, in_dim, premium, r, dt, cost
     import torch
     from .losses import cvar_torch
     torch.manual_seed(seed)
-    net = make_net(in_dim, hidden, 1, zero_last)
+    S0 = sample_batch().detach()
+    net = make_net(in_dim, hidden, 1, zero_last).to(device=S0.device, dtype=S0.dtype)
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     for _ in range(epochs):
         S = sample_batch().detach()

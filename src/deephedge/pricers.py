@@ -63,14 +63,22 @@ def bs_up_and_out_call(S, K, H, tau, r, sigma):
 
 # ------------------------- Heston (fonction caracteristique) -----------------
 def _heston_cf(phi, S0, v0, r, kappa, theta, xi, rho, T):
+    """Fonction caracteristique de Heston, forme a deux probabilites.
+
+    On utilise la racine -d (donc g2 = 1/g1) plutot que +d. Les deux formes sont
+    algebriquement equivalentes, mais avec +d le facteur g sort du disque unite et
+    log((1 - g e^{dT})/(1 - g)) traverse la coupure du logarithme complexe : le
+    prix devient faux des que T grandit, puis l'integration diverge. Avec -d le
+    terme e^{-dT} reste borne et la fonction est continue en T.
+    """
     out = []
     for u, b in [(0.5, kappa - rho * xi), (-0.5, kappa)]:
         d = np.sqrt((rho * xi * 1j * phi - b) ** 2 - xi ** 2 * (2 * u * 1j * phi - phi ** 2))
-        g = (b - rho * xi * 1j * phi + d) / (b - rho * xi * 1j * phi - d)
+        g = (b - rho * xi * 1j * phi - d) / (b - rho * xi * 1j * phi + d)
         C = r * 1j * phi * T + (kappa * theta / xi ** 2) * (
-            (b - rho * xi * 1j * phi + d) * T - 2 * np.log((1 - g * np.exp(d * T)) / (1 - g)))
-        D = (b - rho * xi * 1j * phi + d) / xi ** 2 * (
-            (1 - np.exp(d * T)) / (1 - g * np.exp(d * T)))
+            (b - rho * xi * 1j * phi - d) * T - 2 * np.log((1 - g * np.exp(-d * T)) / (1 - g)))
+        D = (b - rho * xi * 1j * phi - d) / xi ** 2 * (
+            (1 - np.exp(-d * T)) / (1 - g * np.exp(-d * T)))
         out.append(np.exp(C + D * v0 + 1j * phi * np.log(S0)))
     return out
 
