@@ -8,3 +8,7 @@ build/
 dist/
 *.egg-info/
 .pytest_cache/
+
+# market data cache (downloaded on first run)
+data/
+experiments/*/results/
