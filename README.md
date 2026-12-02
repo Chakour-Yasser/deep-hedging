@@ -21,7 +21,7 @@ The same trained network also prices the option. Because CVaR is cash-invariant,
 smallest premium that makes a hedged short position acceptable is just the discounted
 residual risk of the best hedge, which is exactly the quantity the network minimizes. So
 the hedger is the pricer, and the bid-ask spread is the price of the risk you cannot hedge
-away. There is a short note with the full derivation in `docs/`.
+away.
 
 ## What I found
 
